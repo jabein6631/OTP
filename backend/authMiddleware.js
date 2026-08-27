@@ -10,7 +10,8 @@ module.exports = (req, res, next) => {
   const token = authHeader.split(" ")[1];
 
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    const secret = process.env.JWT_SECRET || "super_secret_otp_jwt_key_2026";
+    req.user = jwt.verify(token, secret);
     next();
   } catch (err) {
     if (err.name === "TokenExpiredError") {
