@@ -1,6 +1,6 @@
 const BASE = import.meta.env.VITE_API_URL || "/api/auth";
 
-const fetchWithTimeout = async (url, options = {}, timeoutMs = 12000) => {
+const fetchWithTimeout = async (url, options = {}, timeoutMs = 30000) => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
