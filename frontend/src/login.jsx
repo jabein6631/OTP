@@ -38,6 +38,13 @@ function Login({ setPage }) {
       if (res.success) {
         localStorage.setItem("identifier", value.trim());
         localStorage.setItem("identifierType", mode);
+        if (res.devOtp) {
+          localStorage.setItem("devOtp", res.devOtp);
+          localStorage.setItem("devNotice", res.deliveryNotice || "");
+        } else {
+          localStorage.removeItem("devOtp");
+          localStorage.removeItem("devNotice");
+        }
         setPage("verify");
       } else {
         setError(res.message || "Failed to send OTP. Please try again.");

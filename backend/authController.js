@@ -79,6 +79,8 @@ exports.sendOTP = async (req, res) => {
 
     // Send via correct channel
     let deliveryNotice = "";
+    let isSimulation = false;
+
     if (email) {
       if (process.env.BREVO_API_KEY) {
         try {
@@ -89,13 +91,15 @@ exports.sendOTP = async (req, res) => {
           console.log(`\n========================================`);
           console.log(`📬 [FALLBACK EMAIL OTP] To: ${email} | Code: ${otp}`);
           console.log(`========================================\n`);
-          deliveryNotice = `[Dev Simulation] Email logged`;
+          deliveryNotice = `[Simulation] Email service unavailable (${err.message.includes("401") ? "Brevo IP authorization needed" : err.message})`;
+          isSimulation = true;
         }
       } else {
         console.log(`\n========================================`);
         console.log(`📬 [EMAIL OTP DISPATCHED] To: ${email} | Code: ${otp}`);
         console.log(`========================================\n`);
         deliveryNotice = `[Dev Simulation] Email logged to console`;
+        isSimulation = true;
       }
     } else {
       if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) {
@@ -105,18 +109,22 @@ exports.sendOTP = async (req, res) => {
         } catch (err) {
           console.warn("Twilio API error, falling back to console log:", err.message);
           deliveryNotice = `[Dev Simulation] SMS logged`;
+          isSimulation = true;
         }
       } else {
         console.log(`\n========================================`);
         console.log(`📱 [SMS OTP DISPATCHED] To: ${phone} | Code: ${otp}`);
         console.log(`========================================\n`);
         deliveryNotice = `[Dev Simulation] SMS logged to console`;
+        isSimulation = true;
       }
     }
 
     res.json({
       success: true,
       message: `OTP sent successfully to your ${email ? "email" : "phone"}.`,
+      deliveryNotice,
+      devOtp: isSimulation ? otp : undefined,
     });
   } catch (error) {
     console.error("sendOTP error:", error);

@@ -27,10 +27,11 @@ const sendViaBrevo = async (toEmail, otp) => {
       hostname: "api.brevo.com",
       path: "/v3/smtp/email",
       method: "POST",
-      family: 4,
+      timeout: 6000,
       headers: {
         "Content-Type": "application/json",
         "api-key": process.env.BREVO_API_KEY,
+        "Accept": "application/json",
       },
     };
 
@@ -44,6 +45,10 @@ const sendViaBrevo = async (toEmail, otp) => {
           reject(new Error(`Brevo API error ${res.statusCode}: ${body}`));
         }
       });
+    });
+
+    req.on("timeout", () => {
+      req.destroy(new Error("Brevo request timed out after 6s"));
     });
 
     req.on("error", reject);
