@@ -124,6 +124,31 @@ function Login({ setPage }) {
         >
           {loading ? <span className="btn-spinner" /> : `Send OTP via ${mode === "email" ? "Email" : "SMS"}`}
         </button>
+
+        <div style={{ marginTop: "16px", textAlign: "center" }}>
+          <button
+            type="button"
+            className="btn-link"
+            style={{
+              fontSize: "0.875rem",
+              color: "#6366f1",
+              fontWeight: 500,
+              textDecoration: "underline",
+              background: "none",
+              border: "none",
+              cursor: "pointer"
+            }}
+            onClick={() => {
+              if (value.trim()) {
+                localStorage.setItem("identifier", value.trim());
+                localStorage.setItem("identifierType", mode);
+              }
+              setPage("verify");
+            }}
+          >
+            Already have an OTP code? Enter OTP →
+          </button>
+        </div>
       </div>
     </div>
   );
